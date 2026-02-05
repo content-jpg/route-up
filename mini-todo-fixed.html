@@ -28,10 +28,10 @@
     <ul id="list"></ul>
 
     <script>
-      // FIX #1: Load existing tasks with null check and fallback
-      let todos = JSON.parse(localStorage.getItem("todos") || "[]");
+      // FIX #1: Handle null/invalid localStorage gracefully
+      let todos = JSON.parse(localStorage.getItem("todos")) || [];
 
-      // FIX #2: Corrected form ID from "todoFrom" to "todoForm"
+      // FIX #2: Correct form ID (was "todoFrom")
       const form = document.getElementById("todoForm");
       const input = document.getElementById("taskInput");
       const list = document.getElementById("list");
@@ -48,23 +48,22 @@
           const li = document.createElement("li");
           if (t.done) li.classList.add("done");
 
-          // FIX #5: Create elements safely instead of using innerHTML with user input
+          // FIX #4: Use textContent instead of innerHTML to prevent XSS
           const span = document.createElement("span");
           span.className = "text";
-          span.textContent = t.text; // Use textContent to prevent XSS
+          span.textContent = t.text;
+          li.appendChild(span);
 
           const toggleBtn = document.createElement("button");
           toggleBtn.dataset.action = "toggle";
           toggleBtn.dataset.index = idx;
           toggleBtn.textContent = "Toggle";
+          li.appendChild(toggleBtn);
 
           const deleteBtn = document.createElement("button");
           deleteBtn.dataset.action = "delete";
           deleteBtn.dataset.index = idx;
           deleteBtn.textContent = "Delete";
-
-          li.appendChild(span);
-          li.appendChild(toggleBtn);
           li.appendChild(deleteBtn);
 
           list.appendChild(li);
@@ -72,7 +71,7 @@
       }
 
       form.addEventListener("submit", (e) => {
-        // FIX #4: Prevent page refresh on form submit
+        // FIX #5: Prevent page refresh on form submit
         e.preventDefault();
         
         const text = input.value.trim();
